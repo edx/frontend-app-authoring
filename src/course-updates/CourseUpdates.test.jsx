@@ -3,7 +3,7 @@ import {
 } from '@testing-library/react';
 import { IntlProvider } from '@edx/frontend-platform/i18n';
 import { AppProvider } from '@edx/frontend-platform/react';
-import { initializeMockApp } from '@edx/frontend-platform';
+import { getConfig, initializeMockApp } from '@edx/frontend-platform';
 import MockAdapter from 'axios-mock-adapter';
 import { getAuthenticatedHttpClient } from '@edx/frontend-platform/auth';
 
@@ -98,6 +98,28 @@ describe('<CourseUpdates />', () => {
         expect(getAllByTestId('course-update')).toHaveLength(3);
         expect(getByTestId('course-handouts')).toBeInTheDocument();
       });
+    });
+
+    it('points course file links in handouts and updates at Studio, without changing the saved content', async () => {
+      const fileUrl = '/asset-v1:edX+DemoX+Demo_Course+type@asset+block/guide.pdf';
+      const handoutsData = `<p><a href="${fileUrl}">Handouts guide</a></p>`;
+      const updateContent = `<p><a href="${fileUrl}">Update guide</a></p>`;
+
+      axiosMock
+        .onGet(getCourseHandoutApiUrl(courseId))
+        .reply(200, { ...courseHandoutsMock, data: handoutsData });
+      axiosMock
+        .onGet(getCourseUpdatesApiUrl(courseId))
+        .reply(200, [{ ...courseUpdatesMock[0], content: updateContent }]);
+
+      const { findByRole } = render(<RootWrapper />);
+
+      const studioFileUrl = `${getConfig().STUDIO_BASE_URL}${fileUrl}`;
+      expect(await findByRole('link', { name: 'Handouts guide' })).toHaveAttribute('href', studioFileUrl);
+      expect(await findByRole('link', { name: 'Update guide' })).toHaveAttribute('href', studioFileUrl);
+      // Only the displayed links change: the edit forms start from the content as Studio returned it.
+      expect(store.getState().courseUpdates.courseHandouts.data).toBe(handoutsData);
+      expect(store.getState().courseUpdates.courseUpdates[0].content).toBe(updateContent);
     });
 
     it('should create course update', async () => {
