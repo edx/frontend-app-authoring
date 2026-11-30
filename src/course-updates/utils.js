@@ -1,12 +1,14 @@
 import { getConfig } from '@edx/frontend-platform';
 
+import { getAssetUrlPrefix } from '@src/editors/sharedComponents/TinyMceWidget/utils';
+import { isCourseKey } from '@src/generic/key-utils';
+
 export const matchesAnyStatus = (statuses, status) => Object.values(statuses).some(s => s === status);
 
 // Site-relative paths Studio serves course files from: "/asset-v1:..." and, when the file has a content
 // hash, "/assets/courseware/v1/<hash>/asset-v1:...".
 const STUDIO_ASSET_PATH_PREFIXES = ['/asset-v1:', '/assets/courseware/'];
 const STATIC_PATH_PREFIX = '/static/';
-const COURSE_KEY_PREFIX = 'course-v1:';
 const URL_ATTRIBUTES = ['href', 'src'];
 
 /**
@@ -22,12 +24,11 @@ const getStudioAssetUrl = (url, courseId) => {
     return `${studioBaseUrl}${url}`;
   }
 
-  if (url.startsWith(STATIC_PATH_PREFIX) && courseId?.startsWith(COURSE_KEY_PREFIX)) {
+  if (url.startsWith(STATIC_PATH_PREFIX) && isCourseKey(courseId)) {
     // Same conversion Studio applies to /static/ links: "/" in the file name becomes "_",
-    // and any query string or fragment is kept.
-    const [, fileName, queryAndFragment] = url.match(/^\/static\/([^?#]*)(.*)$/);
-    const assetKeyPrefix = courseId.replace(COURSE_KEY_PREFIX, 'asset-v1:');
-    return `${studioBaseUrl}/${assetKeyPrefix}+type@asset+block/${fileName.replace(/\//g, '_')}${queryAndFragment}`;
+    // and any query string or fragment is kept. [\s\S] because a link can contain a line break.
+    const [, fileName, queryAndFragment] = url.match(/^\/static\/([^?#]*)([\s\S]*)$/);
+    return `${studioBaseUrl}${getAssetUrlPrefix(courseId)}/${fileName.replace(/\//g, '_')}${queryAndFragment}`;
   }
 
   return url;

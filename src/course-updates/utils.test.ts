@@ -2,8 +2,8 @@ import { getConfig } from '@edx/frontend-platform';
 
 import { getContentWithStudioAssetUrls } from './utils';
 
-const courseId = 'course-v1:IDBx+3.5+1T2027';
-const assetPath = '/asset-v1:IDBx+3.5+1T2027+type@asset+block/Participant_guide.pdf';
+const courseId = 'course-v1:edX+DemoX+Demo_Course';
+const assetPath = '/asset-v1:edX+DemoX+Demo_Course+type@asset+block/course_guide.pdf';
 
 describe('getContentWithStudioAssetUrls', () => {
   const studioBaseUrl = getConfig().STUDIO_BASE_URL;
@@ -23,31 +23,38 @@ describe('getContentWithStudioAssetUrls', () => {
   });
 
   it('points "/asset-v1:" links at Studio', () => {
-    const html = `<p><a href="${assetPath}">Participant guide</a></p>`;
+    const html = `<p><a href="${assetPath}">Course guide</a></p>`;
     expect(getContentWithStudioAssetUrls(html, courseId)).toBe(
-      `<p><a href="${studioBaseUrl}${assetPath}">Participant guide</a></p>`,
+      `<p><a href="${studioBaseUrl}${assetPath}">Course guide</a></p>`,
     );
   });
 
   it('points versioned "/assets/courseware/" links at Studio', () => {
     const versionedPath = `/assets/courseware/v1/49d2bfeb7ba91019ef4002e080abdf31${assetPath}`;
-    const html = `<a href="${versionedPath}">Participant guide</a>`;
+    const html = `<a href="${versionedPath}">Course guide</a>`;
     expect(getContentWithStudioAssetUrls(html, courseId)).toBe(
-      `<a href="${studioBaseUrl}${versionedPath}">Participant guide</a>`,
+      `<a href="${studioBaseUrl}${versionedPath}">Course guide</a>`,
     );
   });
 
   it('points "/static/" links at the course file in Studio', () => {
-    const html = '<a href="/static/Participant_guide.pdf">Participant guide</a>';
+    const html = '<a href="/static/course_guide.pdf">Course guide</a>';
     expect(getContentWithStudioAssetUrls(html, courseId)).toBe(
-      `<a href="${studioBaseUrl}${assetPath}">Participant guide</a>`,
+      `<a href="${studioBaseUrl}${assetPath}">Course guide</a>`,
     );
   });
 
   it('converts "/static/" links the same way Studio does', () => {
     const html = '<a href="/static/folder/guide.pdf?version=2#page=3">Guide</a>';
     expect(getContentWithStudioAssetUrls(html, courseId)).toBe(
-      `<a href="${studioBaseUrl}/asset-v1:IDBx+3.5+1T2027+type@asset+block/folder_guide.pdf?version=2#page=3">Guide</a>`,
+      `<a href="${studioBaseUrl}/asset-v1:edX+DemoX+Demo_Course+type@asset+block/folder_guide.pdf?version=2#page=3">Guide</a>`,
+    );
+  });
+
+  it('keeps a line break in a "/static/" link query instead of failing', () => {
+    const html = '<a href="/static/guide.pdf?version=2\n&amp;page=3">Guide</a>';
+    expect(getContentWithStudioAssetUrls(html, courseId)).toBe(
+      `<a href="${studioBaseUrl}/asset-v1:edX+DemoX+Demo_Course+type@asset+block/guide.pdf?version=2\n&amp;page=3">Guide</a>`,
     );
   });
 
@@ -55,7 +62,7 @@ describe('getContentWithStudioAssetUrls', () => {
     const html = `<img src='/static/logo.png' alt="Logo"><iframe src="${assetPath}"></iframe>`;
     const result = getContentWithStudioAssetUrls(html, courseId);
 
-    expect(result).toContain(`src="${studioBaseUrl}/asset-v1:IDBx+3.5+1T2027+type@asset+block/logo.png"`);
+    expect(result).toContain(`src="${studioBaseUrl}/asset-v1:edX+DemoX+Demo_Course+type@asset+block/logo.png"`);
     expect(result).toContain(`src="${studioBaseUrl}${assetPath}"`);
   });
 
@@ -63,15 +70,15 @@ describe('getContentWithStudioAssetUrls', () => {
     const html = [
       `<a href="https://courses.edx.org${assetPath}">LMS</a>`,
       '<a href="//cdn.example.com/static/file.pdf">CDN</a>',
-      '<a href="/courses/course-v1:IDBx+3.5+1T2027/courseware">Course</a>',
+      '<a href="/courses/course-v1:edX+DemoX+Demo_Course/courseware">Course</a>',
       '<a href="/static/guide.pdf">Guide</a>',
     ].join('');
     const result = getContentWithStudioAssetUrls(html, courseId);
 
     expect(result).toContain(`href="https://courses.edx.org${assetPath}"`);
     expect(result).toContain('href="//cdn.example.com/static/file.pdf"');
-    expect(result).toContain('href="/courses/course-v1:IDBx+3.5+1T2027/courseware"');
-    expect(result).toContain(`href="${studioBaseUrl}/asset-v1:IDBx+3.5+1T2027+type@asset+block/guide.pdf"`);
+    expect(result).toContain('href="/courses/course-v1:edX+DemoX+Demo_Course/courseware"');
+    expect(result).toContain(`href="${studioBaseUrl}/asset-v1:edX+DemoX+Demo_Course+type@asset+block/guide.pdf"`);
   });
 
   it('leaves "/static/" links unchanged when the course key is not a "course-v1:" key', () => {
@@ -96,10 +103,10 @@ describe('getContentWithStudioAssetUrls', () => {
     // A missing element leaves its link unchanged here, so the comparison below would fail.
     const expected = render(html);
     expected.querySelector('a[href="/static/week1.pdf"]')
-      ?.setAttribute('href', `${studioBaseUrl}/asset-v1:IDBx+3.5+1T2027+type@asset+block/week1.pdf`);
+      ?.setAttribute('href', `${studioBaseUrl}/asset-v1:edX+DemoX+Demo_Course+type@asset+block/week1.pdf`);
     expected.querySelector('img')?.setAttribute('src', `${studioBaseUrl}${assetPath}`);
     expected.querySelector('iframe')
-      ?.setAttribute('src', `${studioBaseUrl}/asset-v1:IDBx+3.5+1T2027+type@asset+block/page.html`);
+      ?.setAttribute('src', `${studioBaseUrl}/asset-v1:edX+DemoX+Demo_Course+type@asset+block/page.html`);
 
     expect(render(getContentWithStudioAssetUrls(html, courseId)).innerHTML).toBe(expected.innerHTML);
   });
