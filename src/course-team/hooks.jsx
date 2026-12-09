@@ -1,5 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { getAuthenticatedUser } from '@edx/frontend-platform/auth';
+import { useIntl } from '@edx/frontend-platform/i18n';
 import { useEffect, useState } from 'react';
 import { useToggle } from '@openedx/paragon';
 
@@ -21,8 +22,10 @@ import {
 } from './data/selectors';
 import { setErrorMessage } from './data/slice';
 import { MODAL_TYPES } from './constants';
+import messages from './messages';
 
 const useCourseTeam = ({ courseId }) => {
+  const intl = useIntl();
   const dispatch = useDispatch();
 
   const { email: currentUserEmail } = getAuthenticatedUser();
@@ -107,7 +110,9 @@ const useCourseTeam = ({ courseId }) => {
 
   return {
     modalType,
-    errorMessage,
+    // A failure without an error message from Studio (no response, or an HTML error page) would
+    // otherwise hide the error modal, so the "Add user" button does nothing visible.
+    errorMessage: errorMessage || intl.formatMessage(messages.unknownError),
     courseName: courseDetails?.name || '',
     currentEmail,
     courseTeamUsers,
