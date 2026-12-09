@@ -3,14 +3,18 @@ import { courseTeamMock, courseTeamWithOneUser, courseTeamWithoutUsers } from '.
 import { getCourseTeamApiUrl, updateCourseTeamUserApiUrl } from './data/api';
 import CourseTeam from './CourseTeam';
 import messages from './messages';
+import addUserFormMessages from './add-user-form/messages';
+import { EXAMPLE_USER_EMAIL } from './constants';
 import { USER_ROLES } from '../constants';
 import { executeThunk } from '../utils';
 import { RequestStatus } from '../data/constants';
 import { changeRoleTeamUserQuery, deleteCourseTeamQuery } from './data/thunk';
 import {
+  act,
   fireEvent,
   initializeMocks,
   render as baseRender,
+  screen,
   waitFor,
 } from '../testUtils';
 
@@ -20,6 +24,18 @@ const mockPathname = '/foo-bar';
 const courseId = '123';
 
 const render = () => baseRender(<CourseTeam courseId={courseId} />, { path: mockPathname });
+
+/** Opens the "add a user" form, enters the email and submits it. */
+const submitAddUserForm = async (/** @type {string} */ email) => {
+  fireEvent.click(await screen.findByRole('button', { name: messages.addNewMemberButton.defaultMessage }));
+  fireEvent.change(
+    screen.getByPlaceholderText(addUserFormMessages.formPlaceholder.defaultMessage.replace('{email}', EXAMPLE_USER_EMAIL)),
+    { target: { value: email } },
+  );
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: addUserFormMessages.addUserButton.defaultMessage }));
+  });
+};
 
 describe('<CourseTeam />', () => {
   beforeEach(() => {
@@ -209,5 +225,36 @@ describe('<CourseTeam />', () => {
       const { loadingCourseTeamStatus } = store.getState().courseTeam;
       expect(loadingCourseTeamStatus).toEqual(RequestStatus.FAILED);
     });
+  });
+
+  it('shows the error from Studio when adding a user fails', async () => {
+    const newUserEmail = 'new-user@example.com';
+    const errorMessage = `Could not find user by email address '${newUserEmail}'.`;
+    axiosMock
+      .onGet(getCourseTeamApiUrl(courseId))
+      .reply(200, courseTeamWithOneUser);
+    axiosMock
+      .onPost(updateCourseTeamUserApiUrl(courseId, newUserEmail))
+      .reply(404, { error: errorMessage });
+
+    render();
+    await submitAddUserForm(newUserEmail);
+
+    expect(await screen.findByText(errorMessage)).toBeInTheDocument();
+  });
+
+  it('shows a fallback error when adding a user fails without an error message', async () => {
+    const newUserEmail = 'new-user@example.com';
+    axiosMock
+      .onGet(getCourseTeamApiUrl(courseId))
+      .reply(200, courseTeamWithOneUser);
+    axiosMock
+      .onPost(updateCourseTeamUserApiUrl(courseId, newUserEmail))
+      .networkError();
+
+    render();
+    await submitAddUserForm(newUserEmail);
+
+    expect(await screen.findByText(messages.unknownError.defaultMessage)).toBeInTheDocument();
   });
 });
