@@ -3,6 +3,7 @@ import { getConfig } from '@edx/frontend-platform';
 import { useIntl } from '@edx/frontend-platform/i18n';
 import { type Container, useToggle } from '@openedx/paragon';
 
+import AuthoringAssistantSlot from '@src/plugin-slots/AuthoringAssistantSlot';
 import { useWaffleFlags } from '../data/apiHooks';
 import { SearchModal } from '../search-modal';
 import {
@@ -92,6 +93,7 @@ const Header = ({
           onClose={closeSearchModal}
         />
       )}
+      <AuthoringAssistantSlot />
     </>
   );
 };
