@@ -19,7 +19,7 @@ const AuthoringAssistantButton = () => {
 
   return (
     <IconButtonWithTooltip
-      className="fixed-bottom ml-auto mr-4 mb-4 shadow-lg"
+      className="authoring-assistant-button fixed-bottom ml-auto mr-4 mb-4 shadow-lg"
       alt={intl.formatMessage(messages.buttonLabel)}
       tooltipContent={intl.formatMessage(messages.buttonTooltip)}
       src={XpertIcon}

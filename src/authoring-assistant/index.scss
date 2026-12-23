@@ -1,0 +1,9 @@
+// The floating button covers the bottom right corner of the page. This space lets the end of the
+// full-height sidebars on the right scroll clear of it.
+body:has(.authoring-assistant-button) {
+  .library-authoring-sidebar,
+  .legacy-libraries-migration-help,
+  .release-notes-sidebar {
+    padding-bottom: 5rem;
+  }
+}

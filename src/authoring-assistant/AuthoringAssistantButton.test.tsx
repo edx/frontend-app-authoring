@@ -41,6 +41,12 @@ describe('<AuthoringAssistantButton />', () => {
     expect(await screen.findByRole('button', { name: 'Chat with Xpert' })).toBeInTheDocument();
   });
 
+  it('has the class that index.scss uses to add space to the sidebars', async () => {
+    mockFlag(true);
+    render(<AuthoringAssistantButton />);
+    expect(await screen.findByRole('button', { name: 'Chat with Xpert' })).toHaveClass('authoring-assistant-button');
+  });
+
   it('shows a tooltip on hover', async () => {
     mockFlag(true);
     render(<AuthoringAssistantButton />);
