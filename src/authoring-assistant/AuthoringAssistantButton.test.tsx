@@ -53,4 +53,13 @@ describe('<AuthoringAssistantButton />', () => {
     await userEvent.hover(await screen.findByRole('button', { name: 'Chat with Xpert' }));
     expect(await screen.findByRole('tooltip', { name: 'Ask Xpert' })).toBeInTheDocument();
   });
+
+  it('keeps the tooltip at the button when the page scrolls', async () => {
+    mockFlag(true);
+    render(<AuthoringAssistantButton />);
+    await userEvent.hover(await screen.findByRole('button', { name: 'Chat with Xpert' }));
+    const tooltip = await screen.findByRole('tooltip', { name: 'Ask Xpert' });
+    // The button does not scroll with the page, so the tooltip must not either.
+    expect(tooltip.style.position).toBe('fixed');
+  });
 });
