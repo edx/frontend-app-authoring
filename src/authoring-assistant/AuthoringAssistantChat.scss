@@ -1,0 +1,16 @@
+.authoring-assistant-chat {
+  // The Fade component of Paragon slides this panel instead of fading it. Paragon still turns the
+  // animation off for people who prefer reduced motion.
+  --pgn-transition-fade: transform .3s ease-out;
+
+  max-width: 25rem;
+
+  &.fade:not(.show) {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+
+  .authoring-assistant-chat__message > :last-child {
+    margin-bottom: 0;
+  }
+}

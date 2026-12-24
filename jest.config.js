@@ -15,6 +15,8 @@ module.exports = createConfig('jest', {
     '^@src/(.*)$': '<rootDir>/src/$1',
     // This alias is used for plugins in the plugins/ folder only.
     '^CourseAuthoring/(.*)$': '<rootDir>/src/$1',
+    // Jest cannot load the ES modules of this package, so the tests use its bundled file.
+    '^react-markdown$': '<rootDir>/node_modules/react-markdown/react-markdown.min.js',
   },
   modulePathIgnorePatterns: [
   ],
